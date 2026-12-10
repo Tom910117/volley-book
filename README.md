@@ -28,6 +28,7 @@ flowchart LR
     API --> RPC
     RPC --- TRIG
     TRIG -.->|Database Webhook| FUNC["Supabase Edge Functions<br/>(send-booking-email)"] --> MAIL(("Resend Batch API<br/>Role-Based Batch Email"))
+```
 
 ## 🏗️ Core Architectural Decisions
 
