@@ -13,6 +13,22 @@ Once logged in, navigate to the **Manage Game** section to test the real-time QR
 
 ---
 
+## 🏗️ System Architecture
+
+```mermaid
+flowchart LR
+    USER(("Player / Host")) --> EDGE["Next.js Edge Proxy<br/>(proxy.ts + Upstash Redis Dual-Layer Rate Limit)"]
+    EDGE --> API["Next.js App Router & API Routes<br/>(Zod Validation & Auth Wrapper)"]
+    
+    subgraph DB ["Supabase PostgreSQL Core Engine"]
+        RPC["PostgreSQL RPC<br/>(SELECT FOR UPDATE Row-Level Lock<br/>+ Atomic Waitlist Queue)"]
+        TRIG["DB Triggers & pg_cron<br/>(Attendance Credit Scoring<br/>+ Threshold Accounting)"]
+    end
+    
+    API --> RPC
+    RPC --- TRIG
+    TRIG -.->|Database Webhook| FUNC["Supabase Edge Functions<br/>(send-booking-email)"] --> MAIL(("Resend Batch API<br/>Role-Based Batch Email"))
+
 ## 🏗️ Core Architectural Decisions
 
 This project is engineered to solve complex business logic and operational bottlenecks commonly found in high-traffic transactional systems (e.g., booking platforms, iGaming).
